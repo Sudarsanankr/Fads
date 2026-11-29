@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#08090d">
+<title>FADS+ PLAY — Music, Movies & Videos</title>
+<style>
+:root{--bg:#08090d;--panel:#151821;--panel2:#1c202b;--gold:#e7c36f;--muted:#9ca3b2;--line:#2a2f3b;--white:#f7f7f8}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--white);font:15px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;padding-bottom:78px}
+header{position:sticky;top:0;z-index:20;background:#090a0fee;backdrop-filter:blur(16px);border-bottom:1px solid var(--line);padding:14px 18px;display:flex;align-items:center;gap:14px}
+.logo{font-size:27px;font-weight:950;letter-spacing:-1.5px}.logo span{color:var(--gold)}.tag{margin-left:auto;color:var(--gold);font-size:10px;letter-spacing:3px;font-weight:900}
+main{max-width:1100px;margin:auto;padding:20px 16px}
+.hero{border:1px solid #393342;border-radius:22px;padding:23px 20px;background:radial-gradient(ellipse at 85% 0%,#5b452a66,transparent 48%),linear-gradient(135deg,#171923,#101117);margin-bottom:20px}
+.eyebrow{color:var(--gold);font-size:11px;letter-spacing:3px;font-weight:900}.hero h1{font-size:clamp(27px,6vw,43px);line-height:1.12;margin:9px 0}.hero p{color:#b9bdc8;margin:0 0 17px}
+.search{display:flex;gap:9px}.search input{min-width:0;flex:1;background:#10131b;border:1px solid #343a48;color:white;padding:15px;border-radius:12px;font-size:16px;outline:none}.btn{border:0;border-radius:12px;background:var(--gold);color:#17130a;font-weight:850;padding:13px 17px;font-size:15px;cursor:pointer}.btn:disabled{opacity:.5}
+.tabs,.chips{display:flex;gap:8px;overflow:auto;padding:5px 0 13px;scrollbar-width:none}.tabs button,.chip{white-space:nowrap;border:1px solid var(--line);background:var(--panel);color:#d5d8df;border-radius:999px;padding:9px 15px;cursor:pointer}.tabs button.active,.chip.active{background:var(--gold);color:#17130a;border-color:var(--gold);font-weight:800}
+.sectionhead{display:flex;align-items:center;justify-content:space-between;margin:18px 0 10px}.sectionhead h2{font-size:19px;margin:0}.small{color:var(--muted);font-size:12px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.card{min-width:0;background:var(--panel);border:1px solid var(--line);border-radius:15px;overflow:hidden;cursor:pointer;transition:transform .15s}.card:active{transform:scale(.985)}.thumb{width:100%;aspect-ratio:16/9;object-fit:cover;background:#090b10;display:block}.cardbody{padding:10px 11px 12px}.cardtitle{font-size:14px;font-weight:750;line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.channel{font-size:12px;color:var(--muted);margin-top:5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.status{background:#171b25;border:1px solid var(--line);border-radius:12px;padding:12px;color:#c2c6d0;margin:12px 0}.notice{font-size:12px;color:#aeb4c1;line-height:1.6}
+.playerwrap{display:none;background:#11141c;border:1px solid var(--line);padding:12px;border-radius:17px;margin:16px 0}.playerwrap.show{display:block}.player{aspect-ratio:16/9;background:#000;border-radius:10px;overflow:hidden}.player iframe{width:100%;height:100%;border:0}.playingtitle{font-weight:800;margin:10px 0 0}
+.modal{display:none;position:fixed;inset:0;background:#000c;z-index:40;padding:20px;align-items:center;justify-content:center}.modal.show{display:flex}.modalbox{width:min(100%,650px);background:#171b24;border:1px solid #444958;border-radius:18px;padding:15px;max-height:85vh;overflow:auto}.modalhead{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}.close{background:#2a2f3b;color:white;border:0;border-radius:10px;padding:9px 13px;font-size:20px}.field{width:100%;background:#0e1118;border:1px solid #363d4a;color:white;padding:12px;border-radius:10px;margin:7px 0}.bottom{position:fixed;bottom:0;left:0;right:0;z-index:22;background:#10131bf5;border-top:1px solid var(--line);display:flex;justify-content:space-around;padding:9px 4px calc(9px + env(safe-area-inset-bottom))}.bottom button{background:none;border:0;color:#aeb4c1;font-size:11px;display:grid;gap:2px;justify-items:center}.bottom b{font-size:19px;color:var(--gold)}
+@media(min-width:700px){.grid{grid-template-columns:repeat(4,minmax(0,1fr))}.hero{padding:32px}.cardtitle{font-size:15px}}
+</style>
+</head>
+<body>
+<header><div class="logo">FADS<span>+</span></div><div class="tag">PLAY · STREAM · DISCOVER</div></header>
+<main>
+<section class="hero">
+<div class="eyebrow">ONE DESTINATION FOR ENTERTAINMENT</div>
+<h1>Music. Movies. Videos.</h1>
+<p>Search YouTube videos and play supported videos right here in FADS+.</p>
+<form class="search" id="searchForm"><input id="query" placeholder="Search songs, music videos, movies..." autocomplete="off" required><button class="btn">Search</button></form>
+</section>
+<nav class="tabs" id="tabs">
+<button class="active" data-kind="all">For You</button><button data-kind="music">Music</button><button data-kind="movie">Movies</button><button data-kind="trailer">Trailers</button><button data-kind="video">Videos</button>
+</nav>
+<div class="chips" id="chips">
+<button class="chip active" data-filter="relevance">Relevant</button><button class="chip" data-filter="date">Latest</button><button class="chip" data-filter="viewCount">Most Viewed</button>
+</div>
+<section class="playerwrap" id="playerWrap"><div class="player" id="player"></div><div class="playingtitle" id="playingTitle"></div><p class="notice">Playback is provided by the official YouTube embedded player. Some videos may be unavailable because of uploader, age, region, or embedding restrictions.</p></section>
+<div class="sectionhead"><h2 id="resultsTitle">Discover videos</h2><span class="small" id="resultCount"></span></div>
+<div class="status" id="status">Add your YouTube Data API key in Settings, then search for music, movies, trailers and videos.</div>
+<div class="grid" id="results"></div>
+<p class="notice">FADS+ uses YouTube search results and the official YouTube player. Search results can include clips, reviews or trailers; check the title and channel before playing. FADS+ cannot unlock paid, rented, purchased, private, or embedding-restricted videos, and does not download or bypass YouTube restrictions.</p>
+</main>
+<nav class="bottom"><button onclick="goTop()"><b>⌂</b>Home</button><button onclick="quick('music')"><b>♫</b>Music</button><button onclick="quick('movie')"><b>▣</b>Movies</button><button onclick="openSettings()"><b>⚙</b>Settings</button></nav>
+<div class="modal" id="settings"><div class="modalbox"><div class="modalhead"><strong>FADS+ Settings</strong><button class="close" onclick="closeSettings()">×</button></div>
+<p class="notice">Paste your YouTube Data API key. It is saved only in this browser on this device. For a public production site, use a secure server-side proxy and restrict the key in Google Cloud.</p>
+<label class="small">YouTube Data API key</label><input class="field" id="apiKey" type="password" placeholder="Paste API key">
+<button class="btn" onclick="saveKey()">Save API Key</button><p id="keyStatus" class="small"></p>
+<hr style="border-color:var(--line);margin:18px 0"><p class="notice">Google Cloud: enable YouTube Data API v3 and restrict the key to that API and your website referrer.</p>
+</div></div>
+<script>
+const $=id=>document.getElementById(id);
+let kind='all',order='relevance',lastQuery='',items=[];
+function key(){return localStorage.getItem('fads_play_youtube_key')||''}
+function saveKey(){let k=$('apiKey').value.trim();if(!k){$('keyStatus').textContent='Please paste your API key.';return}localStorage.setItem('fads_play_youtube_key',k);$('keyStatus').textContent='API key saved on this device.';closeSettings()}
+function openSettings(){$('apiKey').value=key();$('settings').classList.add('show')}
+function closeSettings(){$('settings').classList.remove('show')}
+function goTop(){window.scrollTo({top:0,behavior:'smooth'})}
+function quick(k){kind=k;document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('active',b.dataset.kind===k));$('query').value=k==='music'?'popular music video':k==='movie'?'official full movie':k==='trailer'?'official movie trailer':'';goTop();if($('query').value)search()}
+function esc(s){return String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function queryFor(q){let suffix=kind==='music'?' music video':kind==='movie'?' movie':kind==='trailer'?' official trailer':kind==='video'?' video':'';return (q+suffix).trim()}
+async function search(){
+ const q=$('query').value.trim();if(!q)return;lastQuery=q;
+ const k=key();if(!k){$('status').textContent='YouTube API key is missing. Open Settings and add your key.';openSettings();return}
+ $('status').textContent='Searching YouTube…';$('results').innerHTML='';$('resultCount').textContent='';
+ try{
+  const params=new URLSearchParams({part:'snippet',type:'video',maxResults:'20',q:queryFor(q),order,videoEmbeddable:'true',key:k});
+  if(kind==='music')params.set('videoCategoryId','10');
+  const r=await fetch('https://www.googleapis.com/youtube/v3/search?'+params.toString());const data=await r.json();
+  if(!r.ok)throw new Error(data.error?.message||'YouTube API request failed');
+  items=(data.items||[]).filter(x=>x.id&&x.id.videoId);
+  if(!items.length){$('status').textContent='No matching embeddable videos found. Try another search phrase.';return}
+  $('status').textContent='Select a result to play it in FADS+.';$('resultCount').textContent=items.length+' results';
+  $('resultsTitle').textContent=q+' — '+(kind==='all'?'Videos':kind[0].toUpperCase()+kind.slice(1));
+  $('results').innerHTML=items.map((x,i)=>`<article class="card" data-index="${i}"><img class="thumb" src="${esc(x.snippet.thumbnails?.high?.url||x.snippet.thumbnails?.medium?.url||'')}" loading="lazy" alt=""><div class="cardbody"><div class="cardtitle">${esc(x.snippet.title)}</div><div class="channel">${esc(x.snippet.channelTitle)}</div></div></article>`).join('');
+  document.querySelectorAll('.card').forEach(c=>c.addEventListener('click',()=>play(items[+c.dataset.index])));
+ }catch(e){$('status').textContent='Search error: '+e.message+' — check API key, API enablement and quota.'}
+}
+function play(x){
+ const id=x.id.videoId; if(!id)return;
+ $('player').innerHTML=`<iframe src="https://www.youtube-nocookie.com/embed/${encodeURIComponent(id)}?autoplay=1&rel=0" title="YouTube video player" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>`;
+ $('playingTitle').textContent=x.snippet.title;$('playerWrap').classList.add('show');$('playerWrap').scrollIntoView({behavior:'smooth',block:'start'});
+}
+$('searchForm').addEventListener('submit',e=>{e.preventDefault();search()});
+document.querySelectorAll('#tabs button').forEach(b=>b.addEventListener('click',()=>{kind=b.dataset.kind;document.querySelectorAll('#tabs button').forEach(x=>x.classList.toggle('active',x===b));if($('query').value.trim())search()}));
+document.querySelectorAll('#chips button').forEach(b=>b.addEventListener('click',()=>{order=b.dataset.filter;document.querySelectorAll('#chips button').forEach(x=>x.classList.toggle('active',x===b));if(lastQuery)search()}));
+if(key())$('status').textContent='YouTube API key is saved. Search for music, movies, trailers or videos.';
+</script>
+</body>
+</html>
