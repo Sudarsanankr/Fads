@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#08090b">
+<title>FADS+ | Exact Movie Search</title>
+<style>
+:root{--bg:#08090b;--panel:#171920;--gold:#d8b46a;--gold2:#f2d795;--white:#f7f5ef;--muted:#a4a5aa;--line:#ffffff1b}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--white);font:15px/1.5 system-ui,Arial,sans-serif;padding-bottom:68px}button,input{font:inherit}button{cursor:pointer}
+header{height:62px;position:sticky;top:0;z-index:10;background:#090a0fee;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 4%}
+.logo{font-size:27px;font-weight:1000;letter-spacing:-1px}.logo span{color:var(--gold)}
+.wrap{max-width:1100px;margin:auto;padding:18px 16px}
+.hero{padding:26px 22px;border:1px solid #80683e;border-radius:15px;background:radial-gradient(ellipse at 85% 15%,#594526,#171820 65%)}
+.kicker{color:var(--gold2);font-size:11px;font-weight:900;letter-spacing:2px}
+h1{font-size:clamp(34px,7vw,58px);line-height:1.02;margin:10px 0}
+.hero p{color:#d1c8b8;max-width:600px}
+.search{display:flex;gap:9px;margin:20px 0}
+.search input{flex:1;min-width:0;background:#171920;border:1px solid #41434b;border-radius:9px;padding:14px;color:white;outline:none}
+.search input:focus{border-color:var(--gold)}
+.btn{border:0;border-radius:9px;padding:12px 18px;background:var(--gold);color:#17130b;font-weight:850}
+.btn.ghost{background:transparent;border:1px solid #555;color:white}
+.status{color:var(--muted);padding:10px 0;font-size:13px}
+.result{display:none;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px;gap:15px;grid-template-columns:minmax(115px,190px) 1fr;margin-top:15px}
+.result.show{display:grid}
+.poster{width:100%;aspect-ratio:2/3;object-fit:cover;border-radius:9px;background:#252630}
+.details h2{margin:6px 0;font-size:clamp(21px,4vw,30px)}
+.details p{color:#c1c1c5;font-size:14px}
+.meta{font-size:12px;color:var(--muted)}
+.section{margin:26px 0}
+.player{width:100%;aspect-ratio:16/9;border:0;background:#000;margin-top:14px}
+.modal{display:none;position:fixed;inset:0;background:#000e;z-index:30;align-items:center;justify-content:center;padding:12px}
+.modal.open{display:flex}
+.modalbox{width:min(850px,100%);max-height:94dvh;overflow:auto;background:#171920;border:1px solid #514a3e;border-radius:14px;padding:14px}
+.modalhead{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.modalhead button{background:#2b2d34;border:1px solid #555;color:white;border-radius:8px;padding:8px 12px}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:15px}
+.note{color:var(--muted);font-size:12px}
+footer{text-align:center;color:#888;padding:25px;font-size:11px;border-top:1px solid var(--line);margin-top:35px}
+@media(max-width:560px){.search{flex-direction:column}.result.show{grid-template-columns:105px 1fr;gap:12px}.details p{font-size:13px}}
+</style>
+</head>
+<body>
+<header><div class="logo">FADS<span>+</span></div><div class="kicker">MOVIE DISCOVERY</div></header>
+<main class="wrap">
+<section class="hero">
+<div class="kicker">ONE SEARCH · ONE EXACT MOVIE</div>
+<h1>Find the movie<br><span style="color:var(--gold2)">you mean.</span></h1>
+<p>Search by movie title. FADS+ shows only one exact title match, with its poster and essential details.</p>
+</section>
+<form class="search" id="searchForm">
+<input id="query" placeholder="Enter exact movie title…" autocomplete="off" aria-label="Movie title">
+<button class="btn" id="searchBtn">Search Movie</button>
+</form>
+<div class="status" id="status">Enter a movie title to search.</div>
+<section class="result" id="result">
+<img class="poster" id="poster" alt="Movie poster">
+<div class="details">
+<div class="kicker">FADS+ MOVIE</div>
+<h2 id="title"></h2>
+<div class="meta" id="meta"></div>
+<p id="overview"></p>
+<div class="actions" id="movieActions"></div>
+<div id="trailerArea"></div>
+<p class="note">Full-movie playback is available only for videos FADS+ is authorized to stream. YouTube Premium, rental, or purchase access does not grant permission to embed a movie on another website.</p>
+</div>
+</section>
+</main>
+<footer>FADS+ · Stream Stories<br>Made by Sudarsanan K R</footer>
+<div class="modal" id="modal"><div class="modalbox">
+<div class="modalhead"><b id="modalTitle">Official Trailer</b><button id="close">✕</button></div>
+<div id="modalContent"></div>
+</div></div>
+<script>
+const API='https://fadsplus-api.sudarsanankr49.workers.dev/tmdb/3';
+const IMG='https://image.tmdb.org/t/p/w500';
+const $=id=>document.getElementById(id);
+const normalize=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLocaleLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+async function api(url){
+  const r=await fetch(url,{headers:{Accept:'application/json'}});
+  const d=await r.json().catch(()=>({}));
+  if(!r.ok)throw Error(d.status_message||d.error?.message||'Movie service unavailable');
+  return d;
+}
+function clearResult(){
+  $('result').classList.remove('show');
+  $('movieActions').innerHTML='';
+  $('trailerArea').innerHTML='';
+}
+async function searchExactMovie(query){
+  clearResult();
+  $('status').textContent='Searching for an exact movie title…';
+  $('searchBtn').disabled=true;
+  try{
+    // Movie-only search: no multi-search, TV, people, reviews, or related-video feed.
+    const data=await api(API+'/search/movie?query='+encodeURIComponent(query)+'&include_adult=false&page=1');
+    const q=normalize(query);
+    const exact=(data.results||[]).filter(m=>
+      normalize(m.title)===q || normalize(m.original_title)===q
+    );
+    if(!exact.length){
+      $('status').textContent='No exact movie found. Check the spelling or enter the full movie title.';
+      return;
+    }
+    // If duplicate exact-title records exist, show one: the most popular exact match.
+    exact.sort((a,b)=>(b.popularity||0)-(a.popularity||0));
+    const movie=exact[0];
+    $('poster').src=movie.poster_path?IMG+movie.poster_path:'https://placehold.co/400x600/202027/fff?text=FADS%2B';
+    $('poster').alt=(movie.title||'Movie')+' poster';
+    $('title').textContent=movie.title||movie.original_title||'Movie';
+    $('meta').textContent=(movie.release_date||'Release date unavailable')+' · ★ '+Number(movie.vote_average||0).toFixed(1);
+    $('overview').textContent=movie.overview||'Synopsis unavailable.';
+    $('result').classList.add('show');
+    $('status').textContent='1 exact movie result found.';
+    await loadOfficialTrailer(movie.id);
+  }catch(e){
+    $('status').textContent='Search failed: '+e.message+'. Please try again.';
+  }finally{$('searchBtn').disabled=false}
+}
+async function loadOfficialTrailer(movieId){
+  try{
+    const data=await api(API+'/movie/'+movieId+'/videos?language=en-US');
+    const trailer=(data.results||[]).find(v=>v.site==='YouTube'&&v.type==='Trailer'&&v.official===true&&v.key)
+      ||(data.results||[]).find(v=>v.site==='YouTube'&&v.type==='Trailer'&&v.key);
+    if(!trailer){
+      $('movieActions').innerHTML='<span class="note">No official trailer embed is available for this title.</span>';
+      return;
+    }
+    const btn=document.createElement('button');
+    btn.className='btn';btn.textContent='▶ Play Official Trailer';
+    btn.onclick=()=>openPlayer('Official Trailer','https://www.youtube-nocookie.com/embed/'+encodeURIComponent(trailer.key)+'?autoplay=1&rel=0');
+    $('movieActions').appendChild(btn);
+  }catch(e){
+    $('movieActions').innerHTML='<span class="note">Trailer information is temporarily unavailable.</span>';
+  }
+}
+function openPlayer(title,url){
+  $('modalTitle').textContent=title;
+  $('modalContent').innerHTML='<iframe class="player" src="'+url+'" title="'+esc(title)+'" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe>';
+  $('modal').classList.add('open');
+}
+$('searchForm').addEventListener('submit',e=>{
+  e.preventDefault();
+  const q=$('query').value.trim();
+  if(!q){$('status').textContent='Please enter a movie title.';return}
+  searchExactMovie(q);
+});
+$('close').onclick=()=>{$('modal').classList.remove('open');$('modalContent').innerHTML=''};
+$('modal').onclick=e=>{if(e.target.id==='modal'){$('modal').classList.remove('open');$('modalContent').innerHTML=''}};
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){$('modal').classList.remove('open');$('modalContent').innerHTML=''}});
+</script>
+</body>
+</html>
